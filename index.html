@@ -1,45 +1,55 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#10131a" />
+    <meta
+      name="description"
+      content="A fast, accessible calculator that works with mouse, touch, and keyboard."
+    />
     <title>Simple Calculator</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div class="container">
-        <div class="calculator">
-            <div class="display">
-                <input type="text" id="display" readonly>
-            </div>
-            <div class="buttons">
-                <button class="btn clear" onclick="clearDisplay()">C</button>
-                <button class="btn operator" onclick="appendOperator('/')">÷</button>
-                <button class="btn operator" onclick="appendOperator('*')">×</button>
-                <button class="btn operator" onclick="deleteLast()">⌫</button>
-
-                <button class="btn" onclick="appendNumber('7')">7</button>
-                <button class="btn" onclick="appendNumber('8')">8</button>
-                <button class="btn" onclick="appendNumber('9')">9</button>
-                <button class="btn operator" onclick="appendOperator('-')">−</button>
-
-                <button class="btn" onclick="appendNumber('4')">4</button>
-                <button class="btn" onclick="appendNumber('5')">5</button>
-                <button class="btn" onclick="appendNumber('6')">6</button>
-                <button class="btn operator" onclick="appendOperator('+')">+</button>
-
-                <button class="btn" onclick="appendNumber('1')">1</button>
-                <button class="btn" onclick="appendNumber('2')">2</button>
-                <button class="btn" onclick="appendNumber('3')">3</button>
-                <button class="btn operator" onclick="appendOperator('%')">%</button>
-
-                <button class="btn" onclick="appendNumber('0')">0</button>
-                <button class="btn" onclick="appendNumber('.')">.</button>
-                <button class="btn equals" onclick="calculate()">=</button>
-            </div>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="page-shell">
+      <section class="calculator" aria-label="Calculator">
+        <div class="display" aria-live="polite" aria-atomic="true">
+          <p class="display__expression" id="expression">&nbsp;</p>
+          <output class="display__value" id="display" aria-label="Current value">0</output>
         </div>
-    </div>
 
+        <div class="keypad" id="keypad">
+          <button class="key key--utility" type="button" data-action="clear">AC</button>
+          <button class="key key--utility" type="button" data-action="toggle-sign" aria-label="Toggle positive or negative">±</button>
+          <button class="key key--utility" type="button" data-action="percent" aria-label="Percent">%</button>
+          <button class="key key--operator" type="button" data-operator="÷" aria-label="Divide">÷</button>
+
+          <button class="key" type="button" data-digit="7">7</button>
+          <button class="key" type="button" data-digit="8">8</button>
+          <button class="key" type="button" data-digit="9">9</button>
+          <button class="key key--operator" type="button" data-operator="×" aria-label="Multiply">×</button>
+
+          <button class="key" type="button" data-digit="4">4</button>
+          <button class="key" type="button" data-digit="5">5</button>
+          <button class="key" type="button" data-digit="6">6</button>
+          <button class="key key--operator" type="button" data-operator="−" aria-label="Subtract">−</button>
+
+          <button class="key" type="button" data-digit="1">1</button>
+          <button class="key" type="button" data-digit="2">2</button>
+          <button class="key" type="button" data-digit="3">3</button>
+          <button class="key key--operator" type="button" data-operator="+" aria-label="Add">+</button>
+
+          <button class="key key--zero" type="button" data-digit="0">0</button>
+          <button class="key" type="button" data-action="decimal" aria-label="Decimal point">.</button>
+          <button class="key key--equals" type="button" data-action="equals" aria-label="Equals">=</button>
+        </div>
+      </section>
+
+      <p class="keyboard-hint">Keyboard: numbers, + − × ÷, Enter, Backspace, Escape</p>
+    </main>
+
+    <script src="calculator.js"></script>
     <script src="script.js"></script>
-</body>
+  </body>
 </html>
