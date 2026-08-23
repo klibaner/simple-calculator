@@ -1,75 +1,79 @@
 "use strict";
 
-const calculator = CalculatorCore.createCalculator();
-const display = document.querySelector("#display");
-const expression = document.querySelector("#expression");
-const keypad = document.querySelector("#keypad");
+const form = document.querySelector("#mortgage-form");
+const homePriceInput = document.querySelector("#home-price");
+const downPaymentInput = document.querySelector("#down-payment");
+const rateInput = document.querySelector("#interest-rate");
+const yearsInput = document.querySelector("#loan-term");
+const errorMessage = document.querySelector("#form-error");
+const downPaymentPercent = document.querySelector("#down-payment-percent");
 
-function render(state) {
-  display.value = state.current;
-  display.textContent = state.current;
-  expression.textContent = state.expression || "\u00a0";
-}
+const output = {
+  monthlyPayment: document.querySelector("#monthly-payment"),
+  loanAmount: document.querySelector("#loan-amount"),
+  totalInterest: document.querySelector("#total-interest"),
+  totalPayment: document.querySelector("#total-payment"),
+  principalBar: document.querySelector("#principal-bar"),
+  interestBar: document.querySelector("#interest-bar"),
+};
 
-function runAction(button) {
-  let state;
-
-  if (button.dataset.digit) state = calculator.inputDigit(button.dataset.digit);
-  if (button.dataset.operator) state = calculator.chooseOperator(button.dataset.operator);
-
-  switch (button.dataset.action) {
-    case "clear":
-      state = calculator.reset();
-      break;
-    case "decimal":
-      state = calculator.inputDecimal();
-      break;
-    case "equals":
-      state = calculator.equals();
-      break;
-    case "toggle-sign":
-      state = calculator.toggleSign();
-      break;
-    case "percent":
-      state = calculator.percent();
-      break;
-  }
-
-  if (state) render(state);
-}
-
-function flashKey(button) {
-  button.classList.add("is-pressed");
-  window.setTimeout(() => button.classList.remove("is-pressed"), 100);
-}
-
-keypad.addEventListener("click", (event) => {
-  const button = event.target.closest("button");
-  if (button) runAction(button);
+const currency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
 });
 
-document.addEventListener("keydown", (event) => {
-  const operatorMap = { "+": "+", "-": "−", "*": "×", "/": "÷" };
-  let selector = null;
+function getValues() {
+  return {
+    homePrice: homePriceInput.value,
+    downPayment: downPaymentInput.value,
+    annualRate: rateInput.value,
+    years: yearsInput.value,
+  };
+}
 
-  if (/^\d$/.test(event.key)) selector = `[data-digit="${event.key}"]`;
-  if (operatorMap[event.key]) selector = `[data-operator="${operatorMap[event.key]}"]`;
-  if (event.key === "." || event.key === ",") selector = '[data-action="decimal"]';
-  if (event.key === "Enter" || event.key === "=") selector = '[data-action="equals"]';
-  if (event.key === "Escape") selector = '[data-action="clear"]';
+function renderDownPaymentPercent() {
+  const price = Number(homePriceInput.value);
+  const down = Number(downPaymentInput.value);
+  const percent = price > 0 && down >= 0 ? (down / price) * 100 : 0;
+  downPaymentPercent.textContent = `${percent.toFixed(percent % 1 === 0 ? 0 : 1)}% of home price`;
+}
 
-  if (event.key === "Backspace") {
-    event.preventDefault();
-    render(calculator.backspace());
-    return;
+function renderResults(result) {
+  output.monthlyPayment.textContent = currency.format(result.monthlyPayment);
+  output.loanAmount.textContent = currency.format(result.loanAmount);
+  output.totalInterest.textContent = currency.format(result.totalInterest);
+  output.totalPayment.textContent = currency.format(result.totalPayment);
+
+  const principalShare = result.totalPayment > 0
+    ? (result.loanAmount / result.totalPayment) * 100
+    : 100;
+
+  output.principalBar.style.width = `${principalShare}%`;
+  output.interestBar.style.width = `${100 - principalShare}%`;
+}
+
+function calculate() {
+  renderDownPaymentPercent();
+
+  try {
+    const result = MortgageCore.calculateMortgage(getValues());
+    errorMessage.hidden = true;
+    renderResults(result);
+    return true;
+  } catch (error) {
+    errorMessage.textContent = error.message;
+    errorMessage.hidden = false;
+    return false;
   }
+}
 
-  const button = selector ? keypad.querySelector(selector) : null;
-  if (!button) return;
-
+form.addEventListener("submit", (event) => {
   event.preventDefault();
-  flashKey(button);
-  runAction(button);
+  calculate();
 });
 
-render(calculator.snapshot());
+form.addEventListener("input", calculate);
+form.addEventListener("change", calculate);
+
+calculate();
