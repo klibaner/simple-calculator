@@ -1,73 +1,75 @@
-let display = document.getElementById('display');
+"use strict";
 
-// Append number to display
-function appendNumber(number) {
-    if (number === '.' && display.value.includes('.')) {
-        return;
-    }
-    display.value += number;
+const calculator = CalculatorCore.createCalculator();
+const display = document.querySelector("#display");
+const expression = document.querySelector("#expression");
+const keypad = document.querySelector("#keypad");
+
+function render(state) {
+  display.value = state.current;
+  display.textContent = state.current;
+  expression.textContent = state.expression || "\u00a0";
 }
 
-// Append operator to display
-function appendOperator(operator) {
-    if (display.value === '') {
-        return;
-    }
-    // Prevent multiple operators in a row
-    const lastChar = display.value[display.value.length - 1];
-    if (['+', '-', '*', '/', '%'].includes(lastChar)) {
-        return;
-    }
-    display.value += operator;
+function runAction(button) {
+  let state;
+
+  if (button.dataset.digit) state = calculator.inputDigit(button.dataset.digit);
+  if (button.dataset.operator) state = calculator.chooseOperator(button.dataset.operator);
+
+  switch (button.dataset.action) {
+    case "clear":
+      state = calculator.reset();
+      break;
+    case "decimal":
+      state = calculator.inputDecimal();
+      break;
+    case "equals":
+      state = calculator.equals();
+      break;
+    case "toggle-sign":
+      state = calculator.toggleSign();
+      break;
+    case "percent":
+      state = calculator.percent();
+      break;
+  }
+
+  if (state) render(state);
 }
 
-// Clear the display
-function clearDisplay() {
-    display.value = '';
+function flashKey(button) {
+  button.classList.add("is-pressed");
+  window.setTimeout(() => button.classList.remove("is-pressed"), 100);
 }
 
-// Delete the last character
-function deleteLast() {
-    display.value = display.value.toString().slice(0, -1);
-}
-
-// Calculate the result
-function calculate() {
-    try {
-        if (display.value === '') {
-            return;
-        }
-        // Evaluate the expression
-        const result = eval(display.value);
-        // Handle division by zero
-        if (!isFinite(result)) {
-            display.value = 'Error';
-            return;
-        }
-        // Round to 10 decimal places to avoid floating point errors
-        display.value = Math.round(result * 10000000000) / 10000000000;
-    } catch (error) {
-        display.value = 'Error';
-    }
-}
-
-// Allow keyboard input
-document.addEventListener('keydown', function(event) {
-    const key = event.key;
-    
-    if (/^[0-9.]$/.test(key)) {
-        appendNumber(key);
-    } else if (key === '+' || key === '-' || key === '*' || key === '/') {
-        appendOperator(key);
-    } else if (key === '%') {
-        appendOperator('%');
-    } else if (key === 'Enter' || key === '=') {
-        event.preventDefault();
-        calculate();
-    } else if (key === 'Backspace') {
-        event.preventDefault();
-        deleteLast();
-    } else if (key === 'Escape' || key === 'c' || key === 'C') {
-        clearDisplay();
-    }
+keypad.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) runAction(button);
 });
+
+document.addEventListener("keydown", (event) => {
+  const operatorMap = { "+": "+", "-": "−", "*": "×", "/": "÷" };
+  let selector = null;
+
+  if (/^\d$/.test(event.key)) selector = `[data-digit="${event.key}"]`;
+  if (operatorMap[event.key]) selector = `[data-operator="${operatorMap[event.key]}"]`;
+  if (event.key === "." || event.key === ",") selector = '[data-action="decimal"]';
+  if (event.key === "Enter" || event.key === "=") selector = '[data-action="equals"]';
+  if (event.key === "Escape") selector = '[data-action="clear"]';
+
+  if (event.key === "Backspace") {
+    event.preventDefault();
+    render(calculator.backspace());
+    return;
+  }
+
+  const button = selector ? keypad.querySelector(selector) : null;
+  if (!button) return;
+
+  event.preventDefault();
+  flashKey(button);
+  runAction(button);
+});
+
+render(calculator.snapshot());
