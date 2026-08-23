@@ -3,53 +3,121 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#10131a" />
+    <meta name="theme-color" content="#f4f7fb" />
     <meta
       name="description"
-      content="A fast, accessible calculator that works with mouse, touch, and keyboard."
+      content="Estimate your monthly mortgage payment, total interest, and loan cost."
     />
-    <title>Simple Calculator</title>
+    <title>Mortgage Calculator</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <main class="page-shell">
-      <section class="calculator" aria-label="Calculator">
-        <div class="display" aria-live="polite" aria-atomic="true">
-          <p class="display__expression" id="expression">&nbsp;</p>
-          <output class="display__value" id="display" aria-label="Current value">0</output>
-        </div>
+      <header class="hero">
+        <span class="eyebrow">Home financing</span>
+        <h1>Mortgage calculator</h1>
+        <p>Estimate your monthly principal and interest in a few seconds.</p>
+      </header>
 
-        <div class="keypad" id="keypad">
-          <button class="key key--utility" type="button" data-action="clear">AC</button>
-          <button class="key key--utility" type="button" data-action="toggle-sign" aria-label="Toggle positive or negative">±</button>
-          <button class="key key--utility" type="button" data-action="percent" aria-label="Percent">%</button>
-          <button class="key key--operator" type="button" data-operator="÷" aria-label="Divide">÷</button>
+      <section class="calculator" aria-label="Mortgage calculator">
+        <form class="calculator__form" id="mortgage-form" novalidate>
+          <div class="section-heading">
+            <div>
+              <span class="step">01</span>
+              <h2>Loan details</h2>
+            </div>
+            <p>Adjust the numbers to match your plan.</p>
+          </div>
 
-          <button class="key" type="button" data-digit="7">7</button>
-          <button class="key" type="button" data-digit="8">8</button>
-          <button class="key" type="button" data-digit="9">9</button>
-          <button class="key key--operator" type="button" data-operator="×" aria-label="Multiply">×</button>
+          <div class="fields">
+            <label class="field">
+              <span>Home price</span>
+              <span class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input id="home-price" name="homePrice" type="number" min="0" step="1000" value="350000" inputmode="decimal" required />
+              </span>
+            </label>
 
-          <button class="key" type="button" data-digit="4">4</button>
-          <button class="key" type="button" data-digit="5">5</button>
-          <button class="key" type="button" data-digit="6">6</button>
-          <button class="key key--operator" type="button" data-operator="−" aria-label="Subtract">−</button>
+            <label class="field">
+              <span>Down payment</span>
+              <span class="input-wrap">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input id="down-payment" name="downPayment" type="number" min="0" step="1000" value="70000" inputmode="decimal" required />
+              </span>
+              <small id="down-payment-percent">20% of home price</small>
+            </label>
 
-          <button class="key" type="button" data-digit="1">1</button>
-          <button class="key" type="button" data-digit="2">2</button>
-          <button class="key" type="button" data-digit="3">3</button>
-          <button class="key key--operator" type="button" data-operator="+" aria-label="Add">+</button>
+            <label class="field">
+              <span>Interest rate</span>
+              <span class="input-wrap">
+                <input id="interest-rate" name="annualRate" type="number" min="0" max="100" step="0.01" value="6.5" inputmode="decimal" required />
+                <span class="input-suffix" aria-hidden="true">%</span>
+              </span>
+              <small>Annual percentage rate</small>
+            </label>
 
-          <button class="key key--zero" type="button" data-digit="0">0</button>
-          <button class="key" type="button" data-action="decimal" aria-label="Decimal point">.</button>
-          <button class="key key--equals" type="button" data-action="equals" aria-label="Equals">=</button>
-        </div>
+            <label class="field">
+              <span>Loan term</span>
+              <span class="input-wrap input-wrap--select">
+                <select id="loan-term" name="years">
+                  <option value="10">10 years</option>
+                  <option value="15">15 years</option>
+                  <option value="20">20 years</option>
+                  <option value="30" selected>30 years</option>
+                </select>
+              </span>
+              <small>Fixed-rate repayment period</small>
+            </label>
+          </div>
+
+          <p class="error-message" id="form-error" role="alert" hidden></p>
+          <button class="calculate-button" type="submit">Calculate payment</button>
+        </form>
+
+        <section class="results" aria-labelledby="results-title" aria-live="polite">
+          <div class="section-heading section-heading--results">
+            <div>
+              <span class="step step--light">02</span>
+              <h2 id="results-title">Your estimate</h2>
+            </div>
+          </div>
+
+          <div class="monthly-payment">
+            <span>Monthly payment</span>
+            <strong id="monthly-payment">$0</strong>
+            <small>Principal &amp; interest</small>
+          </div>
+
+          <div class="payment-bar" aria-hidden="true">
+            <span id="principal-bar"></span>
+            <span id="interest-bar"></span>
+          </div>
+          <div class="legend">
+            <span><i class="legend__dot legend__dot--principal"></i>Principal</span>
+            <span><i class="legend__dot legend__dot--interest"></i>Interest</span>
+          </div>
+
+          <dl class="result-list">
+            <div>
+              <dt>Loan amount</dt>
+              <dd id="loan-amount">$0</dd>
+            </div>
+            <div>
+              <dt>Total interest</dt>
+              <dd id="total-interest">$0</dd>
+            </div>
+            <div>
+              <dt>Total of payments</dt>
+              <dd id="total-payment">$0</dd>
+            </div>
+          </dl>
+
+          <p class="disclaimer">Estimate excludes property tax, homeowners insurance, HOA fees, and mortgage insurance.</p>
+        </section>
       </section>
-
-      <p class="keyboard-hint">Keyboard: numbers, + − × ÷, Enter, Backspace, Escape</p>
     </main>
 
-    <script src="calculator.js"></script>
+    <script src="mortgage.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

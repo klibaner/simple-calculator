@@ -1,13 +1,14 @@
-# Simple Calculator
+# Mortgage Calculator
 
-A responsive, dependency-free calculator built with HTML, CSS, and JavaScript.
+A responsive, dependency-free mortgage calculator built with HTML, CSS, and JavaScript.
 
 ## Features
 
-- Basic arithmetic, decimals, percentages, and sign changes
-- Mouse, touch, and keyboard input
-- Responsive dark interface
-- Accessible labels, focus states, and live result updates
+- Calculates monthly principal and interest payments
+- Shows loan amount, total interest, and total payments
+- Supports zero-interest loans and validates invalid input
+- Updates results instantly as values change
+- Responsive and accessible interface
 - Unit tests using Node.js' built-in test runner
 
 ## Run locally
@@ -21,3 +22,5 @@ Requires Node.js 18 or newer:
 ```bash
 node --test
 ```
+
+The result is an estimate and excludes taxes, insurance, HOA fees, and mortgage insurance.
